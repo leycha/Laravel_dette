@@ -1,0 +1,1086 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Dette Laravel API",
+        "description": "Documentation de l'API de gestion des clients, articles, dettes et paiements.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:3000",
+            "description": "Serveur local"
+        }
+    ],
+    "paths": {
+        "/api/v1/articles": {
+            "get": {
+                "summary": "Lister les articles",
+                "description": "Récupère tous les articles avec un filtre facultatif sur la disponibilité.",
+                "operationId": "3fe8bf684063a5479fb27f5432db77e2",
+                "parameters": [
+                    {
+                        "name": "disponible",
+                        "in": "query",
+                        "description": "Filtrer les articles disponibles ou indisponibles.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "oui",
+                                "non"
+                            ]
+                        },
+                        "example": "oui"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des articles récupérée."
+                    },
+                    "411": {
+                        "description": "Valeur du filtre incorrecte."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "summary": "Créer un article",
+                "description": "Enregistre un nouvel article.",
+                "operationId": "7541a17ad3825bab482f62fbb79e6507",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "libelle",
+                                    "prix",
+                                    "qteStock"
+                                ],
+                                "properties": {
+                                    "libelle": {
+                                        "type": "string",
+                                        "example": "Ordinateur HP"
+                                    },
+                                    "prix": {
+                                        "type": "number",
+                                        "example": 350000
+                                    },
+                                    "qteStock": {
+                                        "type": "integer",
+                                        "example": 10
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Article créé avec succès."
+                    },
+                    "422": {
+                        "description": "Données invalides."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/articles/{id}": {
+            "get": {
+                "summary": "Afficher un article",
+                "description": "Récupère un article à partir de son identifiant.",
+                "operationId": "0e00aae7c370b295281ca65f1d061354",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Article récupéré."
+                    },
+                    "411": {
+                        "description": "Article introuvable."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "summary": "Modifier le stock d'un article",
+                "description": "Met à jour la quantité en stock d'un article.",
+                "operationId": "c98cbb450cc3667c099dfa783f45494a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "qteStock"
+                                ],
+                                "properties": {
+                                    "qteStock": {
+                                        "type": "number",
+                                        "example": 25
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Stock mis à jour."
+                    },
+                    "411": {
+                        "description": "Article introuvable ou quantité invalide."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/articles/libelle": {
+            "post": {
+                "summary": "Rechercher un article par libellé",
+                "description": "Recherche un article en utilisant son libellé exact.",
+                "operationId": "194b013415fbd231ab8ca7dbf96646db",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "libelle"
+                                ],
+                                "properties": {
+                                    "libelle": {
+                                        "type": "string",
+                                        "example": "Ordinateur HP"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Article trouvé."
+                    },
+                    "411": {
+                        "description": "Libellé absent ou article introuvable."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/articles/stock": {
+            "post": {
+                "summary": "Modifier plusieurs stocks",
+                "description": "Met à jour les quantités en stock de plusieurs articles en une seule requête.",
+                "operationId": "57d924d9f70cdedf954741b68f732e70",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "array",
+                                "items": {
+                                    "required": [
+                                        "id",
+                                        "qteStock"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "qteStock": {
+                                            "type": "number",
+                                            "example": 25
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Stocks traités. Les identifiants introuvables sont retournés dans error."
+                    },
+                    "422": {
+                        "description": "Données invalides."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/login": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Connexion d'un utilisateur",
+                "description": "Authentifie un utilisateur et retourne un token Passport.",
+                "operationId": "b9b760991d94b179960cd7ddc93eedf2",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "login",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "login": {
+                                        "type": "string",
+                                        "example": "boutiquier"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "MotDePasse123!"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Connexion réussie"
+                    },
+                    "401": {
+                        "description": "Login ou mot de passe incorrect"
+                    },
+                    "403": {
+                        "description": "Compte désactivé"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                }
+            }
+        },
+        "/api/v1/clients": {
+            "get": {
+                "tags": [
+                    "Clients"
+                ],
+                "summary": "Lister les clients",
+                "description": "Retourne les clients avec leurs comptes utilisateurs et des filtres facultatifs.",
+                "operationId": "cc561a4afa5c5a97b24c6eb25f15ac3d",
+                "parameters": [
+                    {
+                        "name": "comptes",
+                        "in": "query",
+                        "description": "Filtrer selon la présence d'un compte",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "oui",
+                                "non"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "Filtrer selon l'état du compte",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "oui",
+                                "non"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des clients récupérée"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès interdit"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Clients"
+                ],
+                "summary": "Créer un client",
+                "description": "Crée un client seul ou avec un compte utilisateur. Si user est fourni, prenom devient obligatoire.",
+                "operationId": "2bf3bc69d90a260fd5df0549e4446321",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "surname",
+                                    "telephone"
+                                ],
+                                "properties": {
+                                    "surname": {
+                                        "type": "string",
+                                        "example": "Diallo"
+                                    },
+                                    "prenom": {
+                                        "type": "string",
+                                        "example": "Moussa"
+                                    },
+                                    "adresse": {
+                                        "type": "string",
+                                        "example": "Dakar",
+                                        "nullable": true
+                                    },
+                                    "telephone": {
+                                        "type": "string",
+                                        "example": "771234567"
+                                    },
+                                    "user": {
+                                        "required": [
+                                            "login",
+                                            "password"
+                                        ],
+                                        "properties": {
+                                            "login": {
+                                                "type": "string",
+                                                "example": "moussa.diallo"
+                                            },
+                                            "password": {
+                                                "type": "string",
+                                                "example": "Secret123!"
+                                            }
+                                        },
+                                        "type": "object",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Client créé avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès interdit"
+                    },
+                    "411": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/clients/telephone": {
+            "post": {
+                "tags": [
+                    "Clients"
+                ],
+                "summary": "Rechercher un client par téléphone",
+                "operationId": "2b66ca7b89ec6fe64c1f4f134bcd09c9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "telephone"
+                                ],
+                                "properties": {
+                                    "telephone": {
+                                        "type": "string",
+                                        "example": "771234567"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Client trouvé"
+                    },
+                    "404": {
+                        "description": "Client introuvable"
+                    },
+                    "422": {
+                        "description": "Numéro de téléphone invalide"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/clients/{id}": {
+            "get": {
+                "tags": [
+                    "Clients"
+                ],
+                "summary": "Consulter un client",
+                "operationId": "9497b9df43a3cdb3e5e03ed30a4b05a2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Client trouvé"
+                    },
+                    "404": {
+                        "description": "Client introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/clients/{id}/dettes": {
+            "post": {
+                "tags": [
+                    "Clients"
+                ],
+                "summary": "Consulter les dettes d'un client",
+                "operationId": "610c5de06cb35627dfe1c8beaae449ee",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dettes du client récupérées"
+                    },
+                    "404": {
+                        "description": "Client introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/clients/{id}/user": {
+            "post": {
+                "tags": [
+                    "Clients"
+                ],
+                "summary": "Consulter le compte utilisateur d'un client",
+                "operationId": "e0117975bcacf93fcc153d30a8b1309f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Client et compte utilisateur récupérés"
+                    },
+                    "411": {
+                        "description": "Client introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/dettes": {
+            "post": {
+                "summary": "Enregistrer une nouvelle dette",
+                "description": "Enregistre une dette pour un client, les articles vendus, diminue les stocks et permet un paiement initial facultatif.",
+                "operationId": "3f3c5c468bc678e9b95e29002e0063dc",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "montant",
+                                    "clientId",
+                                    "articles"
+                                ],
+                                "properties": {
+                                    "montant": {
+                                        "type": "number",
+                                        "example": 350000
+                                    },
+                                    "clientId": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "articles": {
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "articleId",
+                                                "qteVente",
+                                                "prixVente"
+                                            ],
+                                            "properties": {
+                                                "articleId": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "qteVente": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "prixVente": {
+                                                    "type": "number",
+                                                    "example": 350000
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "paiement": {
+                                        "description": "Paiement initial facultatif.",
+                                        "properties": {
+                                            "montant": {
+                                                "type": "number",
+                                                "example": 50000
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Dette enregistrée avec succès."
+                    },
+                    "411": {
+                        "description": "Client introuvable, stock insuffisant ou données invalides."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/dettes/{id}": {
+            "get": {
+                "summary": "Consulter une dette",
+                "description": "Récupère les informations d'une dette et de son client.",
+                "operationId": "f844fb9c0eb09df94ad531f1a804a770",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dette trouvée."
+                    },
+                    "404": {
+                        "description": "Dette introuvable."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/dettes/{id}/articles": {
+            "get": {
+                "summary": "Afficher les articles d'une dette",
+                "description": "Récupère les détails des articles associés à une dette.",
+                "operationId": "5011afeeff78fcc8afb83f67fd63aad4",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Articles trouvés."
+                    },
+                    "404": {
+                        "description": "Dette introuvable."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/dettes/{id}/paiements": {
+            "get": {
+                "summary": "Afficher les paiements d'une dette",
+                "description": "Récupère tous les paiements déjà effectués pour une dette.",
+                "operationId": "2970e250cf59a8a9a4102e8e3652b728",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paiements trouvés."
+                    },
+                    "404": {
+                        "description": "Dette introuvable."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "summary": "Ajouter un paiement à une dette",
+                "description": "Enregistre un paiement si son montant ne dépasse pas le montant restant à payer.",
+                "operationId": "d2e08ab9c888138caabaef8ec76d280a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "montant"
+                                ],
+                                "properties": {
+                                    "montant": {
+                                        "type": "number",
+                                        "example": 50000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Paiement ajouté. Le montant payé et le montant restant sont retournés."
+                    },
+                    "411": {
+                        "description": "Dette introuvable."
+                    },
+                    "422": {
+                        "description": "Montant du paiement invalide ou supérieur au montant restant."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/register": {
+            "post": {
+                "summary": "Créer un compte utilisateur pour un client",
+                "description": "Permet à un boutiquier de créer un compte utilisateur et de l'associer à un client existant.",
+                "operationId": "af3be58bf4bc600c79cea5309a10d994",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "clientId",
+                                    "prenom",
+                                    "login",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "clientId": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "prenom": {
+                                        "type": "string",
+                                        "example": "Moussa"
+                                    },
+                                    "login": {
+                                        "type": "string",
+                                        "example": "moussa123"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "Moussa@123"
+                                    },
+                                    "photo": {
+                                        "description": "Photo facultative au format JPG, JPEG, PNG ou WEBP.",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Compte utilisateur créé avec succès."
+                    },
+                    "409": {
+                        "description": "Ce client possède déjà un compte utilisateur."
+                    },
+                    "422": {
+                        "description": "Données invalides."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/users": {
+            "get": {
+                "tags": [
+                    "Utilisateurs"
+                ],
+                "summary": "Lister les utilisateurs",
+                "description": "Retourne les utilisateurs avec filtres facultatifs et pagination de 15 éléments.",
+                "operationId": "b343fe695d1beaa03b7deb8449dd1b7c",
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "description": "Filtrer selon le rôle",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Admin",
+                                "Boutiquier",
+                                "Client"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "Filtrer selon le statut du compte",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "oui",
+                                "non"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Numéro de page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des utilisateurs récupérée avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès interdit"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Utilisateurs"
+                ],
+                "summary": "Créer un utilisateur",
+                "description": "Enregistre un nouvel utilisateur.",
+                "operationId": "71d86dd873f9e567415d5da5929a0dea",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom",
+                                    "prenom",
+                                    "login",
+                                    "password",
+                                    "role",
+                                    "active"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Diallo"
+                                    },
+                                    "prenom": {
+                                        "type": "string",
+                                        "example": "Moussa"
+                                    },
+                                    "login": {
+                                        "type": "string",
+                                        "example": "moussa.diallo"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "Secret123"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "Boutiquier",
+                                        "enum": [
+                                            "Admin",
+                                            "Boutiquier",
+                                            "Client"
+                                        ]
+                                    },
+                                    "active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Utilisateur créé avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès interdit"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "Access Token",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentification",
+            "description": "Authentification"
+        },
+        {
+            "name": "Clients",
+            "description": "Clients"
+        },
+        {
+            "name": "Utilisateurs",
+            "description": "Utilisateurs"
+        }
+    ]
+}
